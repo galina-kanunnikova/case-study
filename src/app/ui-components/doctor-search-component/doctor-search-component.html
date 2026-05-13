@@ -1,0 +1,35 @@
+<div class="position-relative">
+  <input
+    type="search"
+    class="form-control form-control-sm"
+    placeholder="Arzt suchen…"
+    [value]="store.query()"
+    (input)="onInput($event)"
+    aria-label="Arzt in Datenbank suchen"
+    aria-autocomplete="list"
+    [attr.aria-expanded]="store.results().length > 0"
+  />
+
+  @if (store.loading()) {
+    <p class="small text-secondary mt-2 mb-0">Wird gesucht…</p>
+  }
+
+  @if (!store.loading() && store.results().length > 0) {
+    <ul class="list-unstyled border rounded mt-2 mb-0 bg-white"
+        role="listbox"
+        aria-label="Suchergebnisse">
+      @for (doctor of store.results(); track doctor.email ?? doctor.name) {
+        <li role="option">
+          <button type="button"
+                  class="btn btn-link w-100 text-start text-decoration-none p-2 d-block"
+                  (click)="onSelect(doctor)">
+            <div class="fw-medium small">{{ doctor.name }}</div>
+            <div class="small text-secondary">
+              {{ doctor.institute }} · {{ doctor.address }}
+            </div>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</div>

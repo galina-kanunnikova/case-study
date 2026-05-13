@@ -1,0 +1,165 @@
+<div class="row g-3">
+  <!-- LINKE SPALTE: PDF-Vorschau -->
+  <div class="col-12 col-xl-6">
+    <div class="border rounded p-3 h-100">
+      <h2 class="text-uppercase text-secondary fw-medium mb-3"
+          style="font-size: 11px; letter-spacing: 0.05em">
+        Eingescanntes Formular
+      </h2>
+      @if (pdfDataUrl()) {
+        <embed
+          [src]="pdfDataUrl()"
+          type="application/pdf"
+          width="100%"
+          height="600px"
+          aria-label="Eingescanntes Einwilligungsformular"
+        />
+      } @else {
+        <p class="small text-secondary">Kein Scan verfügbar.</p>
+      }
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-6">
+    <div class="border rounded p-3 mb-3">
+      <h2 class="text-uppercase text-secondary fw-medium mb-3"
+          style="font-size: 11px; letter-spacing: 0.05em">
+        Vorgangsdaten
+      </h2>
+      <label for="dmg-no" class="form-label small text-secondary mb-1">
+        Schadennummer <span class="text-danger">*</span>
+      </label>
+      <input id="dmg-no"
+             class="form-control form-control-sm"
+             [value]="damageNumber()"
+             (input)="damageNumber.set($any($event.target).value)"
+             required />
+    </div>
+
+    <div class="border rounded p-3 mb-3">
+      <h2 class="text-uppercase text-secondary fw-medium mb-3"
+          style="font-size: 11px; letter-spacing: 0.05em">
+        Anspruchsteller
+      </h2>
+
+      <div class="mb-2">
+        <label for="cl-name" class="form-label small text-secondary mb-1">
+          Name <span class="text-danger">*</span>
+        </label>
+        <input id="cl-name"
+               class="form-control form-control-sm"
+               [value]="claimant().name ?? ''"
+               (input)="onClaimantChange('name', $any($event.target).value)" />
+      </div>
+
+      <div class="mb-2">
+        <label for="cl-addr" class="form-label small text-secondary mb-1">
+          Adresse <span class="text-danger">*</span>
+        </label>
+        <input id="cl-addr"
+               class="form-control form-control-sm"
+               [value]="claimant().address ?? ''"
+               (input)="onClaimantChange('address', $any($event.target).value)" />
+      </div>
+
+      <div class="mb-2">
+        <label for="cl-email" class="form-label small text-secondary mb-1">
+          E-Mail <span class="text-danger">*</span>
+        </label>
+        <input id="cl-email"
+               type="email"
+               class="form-control form-control-sm"
+               [value]="claimant().email ?? ''"
+               (input)="onClaimantChange('email', $any($event.target).value)" />
+      </div>
+    </div>
+
+    <div class="border rounded p-3 mb-3">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="text-uppercase text-secondary fw-medium mb-0"
+            style="font-size: 11px; letter-spacing: 0.05em">
+          Angegebene Ärzte
+        </h2>
+        <span class="small text-secondary">
+          {{ doctors().length }} {{ doctors().length === 1 ? 'Eintrag' : 'Einträge' }}
+        </span>
+      </div>
+
+      @for (doc of doctors(); track $index) {
+        <div class="border rounded p-3 mb-2">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="small fw-medium">Arzt {{ $index + 1 }}</span>
+            @if (doctors().length > 1) {
+              <button type="button"
+                      class="btn btn-sm btn-link text-danger p-0"
+                      (click)="removeDoctor($index)"
+                      [attr.aria-label]="'Arzt ' + ($index + 1) + ' entfernen'">
+                Entfernen
+              </button>
+            }
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label small text-secondary mb-1">
+              In DB suchen
+            </label>
+            <app-doctor-search-component
+              (doctorSelected)="onDoctorFromDb($index, $event)" />
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label small text-secondary mb-1">
+              Name <span class="text-danger">*</span>
+            </label>
+            <input class="form-control form-control-sm"
+                   [value]="doc.name ?? ''"
+                   (input)="onDoctorChange($index, 'name', $any($event.target).value)" />
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label small text-secondary mb-1">Fachgebiet</label>
+            <input class="form-control form-control-sm"
+                   [value]="doc.speciality ?? ''"
+                   (input)="onDoctorChange($index, 'speciality', $any($event.target).value)" />
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label small text-secondary mb-1">Einrichtung</label>
+            <input class="form-control form-control-sm"
+                   [value]="doc.institute ?? ''"
+                   (input)="onDoctorChange($index, 'institute', $any($event.target).value)" />
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label small text-secondary mb-1">
+              Adresse <span class="text-danger">*</span>
+            </label>
+            <input class="form-control form-control-sm"
+                   [value]="doc.address ?? ''"
+                   (input)="onDoctorChange($index, 'address', $any($event.target).value)" />
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label small text-secondary mb-1">E-Mail</label>
+            <input type="email"
+                   class="form-control form-control-sm"
+                   [value]="doc.email ?? ''"
+                   (input)="onDoctorChange($index, 'email', $any($event.target).value)" />
+          </div>
+        </div>
+      }
+
+      <button type="button"
+              class="btn btn-sm btn-outline-secondary w-100"
+              (click)="addDoctor()">
+        + Weiteren Arzt hinzufügen
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex gap-2 mt-4">
+  <button type="button" class="btn btn-primary btn-sm" (click)="onSubmit()">
+    Attestanfragen auslösen
+  </button>
+</div>

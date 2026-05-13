@@ -1,0 +1,105 @@
+<div class="row g-3">
+  <!-- LINKE KARTE: Original-Eingabe -->
+  <div class="col-12 col-lg-6">
+    <div class="border rounded p-3 h-100">
+      <h2 class="text-uppercase text-secondary fw-medium mb-3"
+          style="font-size: 11px; letter-spacing: 0.05em">
+        Eingabe Geschädigte
+      </h2>
+
+      <dl class="mb-0 small">
+        <dt class="text-secondary fw-normal">Name</dt>
+        <dd class="mb-3">{{ originalDoctor().name || '—' }}</dd>
+
+        <dt class="text-secondary fw-normal">Einrichtung</dt>
+        <dd class="mb-3">{{ originalDoctor().institute || '—' }}</dd>
+
+        <dt class="text-secondary fw-normal">Adresse</dt>
+        <dd class="mb-3">{{ originalDoctor().address || '—' }}</dd>
+
+        <dt class="text-secondary fw-normal">E-Mail</dt>
+        <dd class="mb-3">{{ originalDoctor().email || '—' }}</dd>
+
+        <dt class="text-secondary fw-normal">Fachgebiet</dt>
+        <dd class="mb-0">{{ originalDoctor().speciality || '—' }}</dd>
+      </dl>
+    </div>
+  </div>
+
+  <!-- RECHTE SPALTE: Suche + Editierbare Daten -->
+  <div class="col-12 col-lg-6">
+    <div class="border rounded p-3 mb-3">
+      <h2 class="text-uppercase text-secondary fw-medium mb-3"
+          style="font-size: 11px; letter-spacing: 0.05em">
+        In Ärzte-DB suchen
+      </h2>
+      <app-doctor-search-component (doctorSelected)="onDoctorFromDb($event)" />
+    </div>
+
+    <div class="border rounded p-3">
+      <h2 class="text-uppercase text-secondary fw-medium mb-3"
+          style="font-size: 11px; letter-spacing: 0.05em">
+        Geprüfte Daten
+      </h2>
+
+      <div class="mb-2">
+        <label for="doc-name" class="form-label small text-secondary mb-1">Name</label>
+        <input id="doc-name"
+               class="form-control form-control-sm"
+               [value]="checkedDoctor().name ?? ''"
+               (input)="onFieldChange('name', $any($event.target).value)" />
+      </div>
+
+      <div class="mb-2">
+        <label for="doc-inst" class="form-label small text-secondary mb-1">Einrichtung</label>
+        <input id="doc-inst"
+               class="form-control form-control-sm"
+               [value]="checkedDoctor().institute ?? ''"
+               (input)="onFieldChange('institute', $any($event.target).value)" />
+      </div>
+
+      <div class="mb-2">
+        <label for="doc-addr" class="form-label small text-secondary mb-1">Adresse</label>
+        <input id="doc-addr"
+               class="form-control form-control-sm"
+               [value]="checkedDoctor().address ?? ''"
+               (input)="onFieldChange('address', $any($event.target).value)" />
+      </div>
+
+      <div class="mb-2">
+        <label for="doc-email" class="form-label small text-secondary mb-1">E-Mail</label>
+        <input id="doc-email"
+               type="email"
+               class="form-control form-control-sm"
+               [value]="checkedDoctor().email ?? ''"
+               (input)="onFieldChange('email', $any($event.target).value)" />
+      </div>
+
+      <div class="mb-2">
+        <label for="doc-spec" class="form-label small text-secondary mb-1">Fachgebiet</label>
+        <input id="doc-spec"
+               class="form-control form-control-sm"
+               [value]="checkedDoctor().speciality ?? ''"
+               (input)="onFieldChange('speciality', $any($event.target).value)" />
+      </div>
+
+      <p class="small text-secondary mb-0 mt-2">
+        @if (source() === 'manual') {
+          Manuelle Eingabe — kein DB-Abgleich.
+        } @else {
+          Aus DB übernommen.
+        }
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- AKTIONEN -->
+<div class="d-flex gap-2 mt-4">
+  <button type="button" class="btn btn-primary btn-sm" (click)="onSubmit()">
+    Freigeben
+  </button>
+  <button type="button" class="btn btn-outline-secondary btn-sm" (click)="onSubmit()">
+    Ablehnen
+  </button>
+</div>

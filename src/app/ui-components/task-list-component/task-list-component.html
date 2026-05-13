@@ -1,0 +1,59 @@
+<h1 class="h6 fw-medium mb-1">{{ title() }}</h1>
+<p class="small text-secondary mb-3" aria-live="polite">
+  @if (loading()) { Wird geladen… }
+  @else { {{ subtitle() }} }
+</p>
+
+@if (error(); as e) {
+  <div role="alert" class="alert alert-danger py-2 small">{{ e }}</div>
+}
+
+@if (!loading() && rows().length > 0) {
+  <div class="table-responsive border rounded overflow-hidden">
+    <table class="table table-hover align-middle mb-0 small">
+      <caption class="visually-hidden">Liste der Tasks</caption>
+      <thead class="table-light">
+      <tr>
+        <th scope="col" class="text-uppercase text-secondary fw-medium" style="font-size: 10px; letter-spacing: 0.05em;">Task-ID</th>
+        <th scope="col" class="text-uppercase text-secondary fw-medium" style="font-size: 10px; letter-spacing: 0.05em;">Task-Typ</th>
+        <th scope="col" class="text-uppercase text-secondary fw-medium" style="font-size: 10px; letter-spacing: 0.05em;">Anspruchsteller</th>
+        <th scope="col" class="text-uppercase text-secondary fw-medium" style="font-size: 10px; letter-spacing: 0.05em;">Status</th>
+      </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.id) {
+          @if (status() === 'open') {
+            <tr class="task-row" [routerLink]="['/tasks', row.id]" tabindex="0" role="link"
+                [attr.aria-label]="'Task ' + row.id + ' öffnen'">
+              <td class="font-monospace">{{ row.id.substring(0, 8) }}…</td>
+              <td class="text-secondary">{{ row.taskTypeLabel }}</td>
+              <td>{{ row.claimant || '—' }}</td>
+              <td>
+                <span class="badge rounded-pill"
+                      [class.bg-warning-subtle]="row.statusTone === 'open'"
+                      [class.text-warning-emphasis]="row.statusTone === 'open'"
+                      [class.bg-success-subtle]="row.statusTone === 'done'"
+                      [class.text-success-emphasis]="row.statusTone === 'done'">
+                  {{ row.statusLabel }}
+                </span>
+              </td>
+            </tr>
+          } @else {
+            <tr>
+              <td class="font-monospace">{{ row.id.substring(0, 8) }}…</td>
+              <td class="text-secondary">{{ row.taskTypeLabel }}</td>
+              <td>{{ row.claimant || '—' }}</td>
+              <td>
+                <span class="badge rounded-pill bg-success-subtle text-success-emphasis">
+                  {{ row.statusLabel }}
+                </span>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+} @else if (!loading()) {
+  <p class="small text-secondary">Keine Tasks vorhanden.</p>
+}

@@ -1,0 +1,23 @@
+<a [routerLink]="['/tasks/open']"
+   class="d-inline-block small text-decoration-none text-secondary mb-3">
+  ← Zurück zur Liste
+</a>
+
+@if (!task()) {
+  <p class="small text-secondary">Task nicht gefunden.</p>
+} @else {
+  <h1 class="h6 fw-medium mb-3">
+    {{ typeLabel() }}
+    <span class="text-secondary font-monospace fw-normal ms-2">
+      {{ task()!.id.substring(0, 8) }}…
+    </span>
+  </h1>
+
+  @if (!detailComponent()) {
+    <p class="small text-secondary">Wird geladen…</p>
+  } @else {
+    <ng-container
+      *ngComponentOutlet="detailComponent()!; inputs: componentInputs()"
+    />
+  }
+}
